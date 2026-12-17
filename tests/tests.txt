@@ -1,0 +1,79 @@
+TEST SUITE OVERVIEW (13 TESTS)
+================================
+
+Latest run: python -m pytest -v
+Result: 13 passed 
+
+
+1. LAYER GRADIENT TESTS (tests/test_layer.py)
+---------------------------------------------
+
+1) test_smooth_activations[sigmoid]
+   - Runs Layer.forward and Layer.backward using sigmoid on a (4, 3) random input.
+   - Compares analytic dW, db, and dx against numerical gradients (error < 1e-6).
+
+2) test_smooth_activations[tanh]
+   - Runs Layer.forward and Layer.backward using tanh on a (4, 3) random input.
+   - Compares analytic dW, db, and dx against numerical gradients (error < 1e-6).
+
+3) test_smooth_activations[linear]
+   - Runs Layer.forward and Layer.backward using linear on a (4, 3) random input.
+   - Compares analytic dW, db, and dx against numerical gradients (error < 1e-6).
+
+4) test_relu
+   - Runs Layer.forward and Layer.backward using relu on positive inputs in [0.5, 2.0].
+   - Compares analytic dW, db, and dx against numerical gradients (error < 1e-6).
+
+
+2. NETWORK CORE TESTS (tests/test_network.py)
+---------------------------------------------
+
+5) test_xor
+   - Builds a 2 -> 4 -> 1 sigmoid network (seed=0) and trains on the 4 XOR samples
+     for 5000 epochs (learning_rate=0.5, batch_size=4, mse loss).
+   - Verifies Network.predict classifies all 4 XOR inputs correctly.
+
+6) test_save_load
+   - Trains a 2 -> 4 -> 1 sigmoid network for 100 epochs, saves it to model.json
+     with Network.save, reloads it with Network.load, and checks predictions match.
+
+
+3. EVALUATION, PREDICTION & PERSISTENCE TESTS (tests/test_evaluation.py)
+--------------------------------------------------------------------------
+
+7) test_binary_classification_metrics
+   - Checks confusion_matrix, accuracy, precision, recall, and f1_score on
+     binary predictions (TP=2, FP=1, FN=0, TN=1).
+
+8) test_binary_metrics_zero_division_and_threshold
+   - Verifies precision, recall, and f1_score return 0.0 when there are no
+     positive predictions instead of dividing by zero.
+   - Checks custom threshold=0.35 gives accuracy = 1.0.
+
+9) test_multiclass_metrics_onehot_and_indices
+   - Checks accuracy and macro-averaged precision, recall, and f1_score on
+     3-class predictions with both one-hot targets and 1D class indices.
+
+10) test_regression_metrics
+    - Checks mae, rmse, and r2_score with (n, 1) predictions vs 1D targets.
+    - Checks constant-target y_true edge cases for r2_score (1.0 if exact, else 0.0).
+
+11) test_predict_1d_and_predict_classes
+    - Checks Network.predict reshapes a 1D single sample [0.5, -0.5] to (1, 1).
+    - Checks Network.predict on a 1-feature network treats [1.0, 2.0, 3.0] as (3, 2).
+    - Checks Network.predict_classes returns 1D binary class labels in {0, 1}.
+
+12) test_evaluate_classification_and_regression
+    - Trains a 2 -> 4 -> 1 XOR model with 1D targets.
+    - Checks Network.evaluate(..., loss="bce", classification=True) returns
+      loss, accuracy, precision, recall, and f1 (loss < 0.2, accuracy=1.0, f1=1.0).
+    - Checks Network.evaluate(..., loss="mse", metrics=["mae", "rmse", "r2"])
+      returns regression metrics (r2 > 0.9).
+    - Checks an unknown metric name raises ValueError.
+
+13) test_save_and_load_nested_and_validation
+    - Checks Network.save creates missing parent folders (checkpoints/model.json)
+      and Network.load restores a 3-layer (relu, tanh, sigmoid) network identically.
+    - Checks Network.load raises ValueError on unsupported format_version or
+      mismatched W/b shapes.
+
