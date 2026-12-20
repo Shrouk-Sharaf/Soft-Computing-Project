@@ -23,7 +23,7 @@ class FuzzyLayer:
         """Turn raw features into membership degrees (low, medium, high per feature)."""
         columns = []
         for j, (p5, p95, low, medium, high) in enumerate(self.terms):
-            x = np.clip(X[:, j], p5, p95)                # extreme values count as fully low/high
+            x = X[:, j]                              # raw values; no clipping
             columns.append(triangle(x, *low))
             columns.append(triangle(x, *medium))
             columns.append(triangle(x, *high))
